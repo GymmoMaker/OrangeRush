@@ -161,7 +161,7 @@
     }
     let count=collectibles.filter(o=>o.got).length;
     if(p.x>exit.x-20&&count>=departments[lv].target&&!boss){
-      if(lv<2){score+=500;sound('win');makeLevel(lv+1);say('Department cleared! +500. On to the next!');}
+      if(lv<2){score+=500;lives=3;sound('win');makeLevel(lv+1);say('Department cleared! +500. Health fully restored! On to the next!');}
       else{state='won';score+=2000;sound('win');say('You escaped with the shopping! LEGENDARY!');}
     }
     cam=Math.max(0,Math.min(d.world-W,p.x-W*.36));
