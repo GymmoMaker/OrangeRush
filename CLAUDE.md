@@ -78,6 +78,12 @@ Controls:
 - On-screen controls are also available
 - Music can be toggled in the UI
 
+## Title screen
+
+- Title screen art is drawn in code (`drawTitle`); there are no image files. Instructions text is in `index.html` and must be updated when rules change.
+- Level select is for testing only: set `LEVEL_SELECT=false` in `game.js` for a final version.
+- Restart repeats the run from the level where it was started.
+
 ## Known issues
 
 - None recorded. The player has completed all three departments (2026-12-02).

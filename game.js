@@ -84,7 +84,38 @@
     cam=0;inv=0;stun=0;particles=[];frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
     updateHud();draw();
   }
-  function start(){score=0;lives=3;makeLevel(0);}
+  // Level select is a testing aid. Set to false to remove it from a final version.
+  const LEVEL_SELECT=true;
+  let startLevel=0;
+  function start(n=startLevel){
+    startLevel=n;score=0;lives=3;showScreen(null);
+    $('#v3-pause').textContent='Ⅱ Pause';makeLevel(n);
+  }
+  // id of the menu to show on the title screen, or null to hide the title screen.
+  function showScreen(id){
+    const open=id!==null;
+    $('#v3-title').hidden=!open;root.classList.toggle('on-title',open);
+    for(const m of root.querySelectorAll('.menu'))m.hidden=m.id!==id;
+    if(open){state='title';keys={};$('#'+id+' button').focus({preventScroll:true});}
+  }
+  function drawTitle(){
+    // Sky-blue wall, striped awning and shelves full of groceries.
+    R(0,0,W,H,'#bfe6ef');
+    for(let x=0;x<W;x+=60){R(x,0,30,42,'#e7731d');R(x+30,0,30,42,'#fff4df');}
+    for(const side of [20,650]){
+      R(side,90,230,330,'#8a5a36');
+      ['🍎','🍌','🥖','🧀'].forEach((food,row)=>{
+        R(side+8,98+row*80,214,66,'#f2dfbd');
+        for(let i=0;i<5;i++)T(food,side+30+i*43,150+row*80,30);
+      });
+    }
+    for(let x=0;x<W;x+=60)for(let y=420;y<H;y+=40)R(x,y,60,40,(x/60+(y-420)/40)%2?'#d9d4c7':'#f1ede2');
+    T('ORANGE RUSH',W/2+4,124,58,'#7a3a0a');T('ORANGE RUSH',W/2,120,58,'#f28a13');
+    T('A supermarket dash',W/2,155,18,'#283a43');
+    // A big orange with a leaf
+    ctx.fillStyle='#f28a13';ctx.beginPath();ctx.arc(W/2,205,30,0,7);ctx.fill();
+    ctx.fillStyle='#4f8f3a';ctx.beginPath();ctx.ellipse(W/2+13,172,15,7,-.5,0,7);ctx.fill();
+  }
   function updateHud(){
     $('#v3-dept').textContent=departments[lv].emoji+' '+departments[lv].name;
     $('#v3-score').textContent='SCORE '+score;
@@ -171,6 +202,7 @@
   function R(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
   function T(t,x,y,size=16,col='#283a43'){ctx.fillStyle=col;ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.fillText(t,x,y);}
   function draw(){
+    if(state==='title'){drawTitle();return;}
     const d=departments[lv];ctx.clearRect(0,0,W,H);R(0,0,W,H,d.bg);
     ctx.save();ctx.translate(-Math.floor(cam),0);
     // Department-specific scenery
@@ -260,13 +292,30 @@
   function bind(id,k){const b=$('#'+id);b.addEventListener('pointerdown',e=>{e.preventDefault();audioStart();keys[k]=true;if(k==='jump')jump();});for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>keys[k]=false);}
   bind('v3-left','left');bind('v3-right','right');bind('v3-jump','jump');
   $('#v3-pause').addEventListener('click',()=>{audioStart();togglePause();});
-  $('#v3-reset').addEventListener('click',()=>{audioStart();start();$('#v3-pause').textContent='Ⅱ Pause';});
+  $('#v3-reset').addEventListener('click',()=>{audioStart();start();});
+  $('#v3-menu').addEventListener('click',()=>{audioStart();showScreen('menu-main');});
+  $('#menu-start').addEventListener('click',()=>{audioStart();start(0);});
+  for(const b of root.querySelectorAll('[data-open]'))b.addEventListener('click',()=>{audioStart();showScreen(b.dataset.open);});
+  for(const b of root.querySelectorAll('[data-level]'))b.addEventListener('click',()=>{audioStart();start(Number(b.dataset.level));});
+  $('#menu-levelselect').hidden=!LEVEL_SELECT;
   $('#v3-music').addEventListener('click',()=>{
     audioStart();musicOn=!musicOn;
     $('#v3-music').textContent='♫ Music: '+(musicOn?'ON':'OFF');
     if(musicOn){if(!musicTimer)musicTimer=setInterval(playMusic,280);}else{clearInterval(musicTimer);musicTimer=0;}
   });
   window.addEventListener('keydown',e=>{
+    if(state==='title'){
+      audioStart();
+      // Up / Down moves between menu buttons; Enter or Space presses one.
+      const step=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
+      if(step){
+        const list=[...root.querySelectorAll('.menu:not([hidden]) button:not([hidden])')];
+        e.preventDefault();
+        list[(list.indexOf(document.activeElement)+step+list.length)%list.length].focus();
+      }
+      if(e.key==='Escape')showScreen('menu-main');
+      return;
+    }
     if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();
     audioStart();
     if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
@@ -294,5 +343,5 @@
     }
     draw();requestAnimationFrame(loop);
   }
-  start();requestAnimationFrame(loop);
+  makeLevel(0);showScreen('menu-main');requestAnimationFrame(loop);
 })();

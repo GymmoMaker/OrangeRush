@@ -14,6 +14,10 @@ The game is made up of three files. You can run it locally:
 
 The browser may require a keyboard or mouse interaction before it allows the game's music to play.
 
+## Title screen
+
+**Start**, **Instructions** and **Level select** (a testing aid). The **Menu** button returns here; progress in the current run is lost.
+
 ## Controls
 
 | Action | Keyboard | On-screen controls |

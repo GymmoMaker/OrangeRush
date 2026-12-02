@@ -13,7 +13,18 @@ const { chromium } = require('playwright');
 
   await page.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
   await page.waitForTimeout(500);
-  check((await page.textContent('#v3-info')).includes('FRUIT'), 'first department starts');
+  check(await page.isVisible('#menu-start'), 'title screen shows');
+  await page.click('[data-open="menu-help"]');
+  check(await page.isVisible('#menu-help'), 'instructions open');
+  await page.keyboard.press('Escape');
+  for (const [level, name] of [[1, 'BAKERY'], [2, 'FREEZE']]) {
+    await page.click('[data-open="menu-levels"]');
+    await page.click(`[data-level="${level}"]`);
+    check((await page.textContent('#v3-dept')).includes(name), 'level select ' + name);
+    await page.click('#v3-menu');
+  }
+  await page.click('#menu-start');
+  check((await page.textContent('#v3-dept')).includes('FRUIT'), 'first department starts');
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(400);
   await page.keyboard.up('ArrowRight');

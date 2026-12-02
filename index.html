@@ -16,11 +16,40 @@
       <span id="v3-life">❤️❤️❤️</span>
       <span id="v3-count">🍊 0/8</span>
     </div>
-    <canvas id="v3-canvas" width="900" height="500" aria-label="Orange Rush platform game"></canvas>
+    <div class="stage">
+      <canvas id="v3-canvas" width="900" height="500" aria-label="Orange Rush platform game"></canvas>
+      <div id="v3-title" class="title-screen">
+        <div id="menu-main" class="menu">
+          <button id="menu-start">▶ Start</button>
+          <button data-open="menu-help">? Instructions</button>
+          <button data-open="menu-levels" id="menu-levelselect">☰ Level select</button>
+        </div>
+        <div id="menu-help" class="menu panel" hidden>
+          <h2>How to play</h2>
+          <ul>
+            <li>Collect enough groceries, then reach the EXIT: 8 in Fruit &amp; Veg, 10 in the Bakery, 12 in Deep Freeze.</li>
+            <li>Jump on staff and guards to defeat them. Touching them any other way costs a heart.</li>
+            <li>Avoid shopping carts. You cannot defeat them.</li>
+            <li>You have 3 hearts, refilled in each new department.</li>
+            <li>Watch for conveyor belts and slippery ice.</li>
+            <li>In Deep Freeze, stomp the manager 6 times to open the way out.</li>
+            <li>Move: ← → or A / D. Jump: Space, ↑ or W. Pause: P.</li>
+          </ul>
+          <button data-open="menu-main">← Back</button>
+        </div>
+        <div id="menu-levels" class="menu" hidden>
+          <button data-level="0">🍎 Fruit &amp; Veg</button>
+          <button data-level="1">🥖 The Bakery</button>
+          <button data-level="2">❄️ Deep Freeze</button>
+          <button data-open="menu-main">← Back</button>
+        </div>
+      </div>
+    </div>
     <div class="toolbar">
       <span id="v3-info" class="muted">Collect the oranges!</span>
       <div class="button-group">
         <button id="v3-music">♫ Music: ON</button>
+        <button id="v3-menu">⌂ Menu</button>
         <button id="v3-pause">Ⅱ Pause</button>
         <button id="v3-reset">↻ Restart</button>
       </div>
