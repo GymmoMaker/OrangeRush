@@ -4,7 +4,7 @@ A small, browser-based supermarket platform game. Play as an employee racing thr
 
 ## Play
 
-**[Play Orange Rush](https://gymmomaker.github.io/OrangeRush/)**
+A hosted web version has not been configured yet. To play, download `index.html` from this repository and open it in your browser.
 
 The game is a standalone HTML file. You can also run it locally:
 
