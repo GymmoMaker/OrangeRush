@@ -73,7 +73,7 @@
         const x=pl.x+Math.min(pl.w-38,Math.max(8,pl.w*.5-16));
         staff.push({x,y:pl.y-42,baseY:pl.y-42,w:32,h:42,min:pl.x+3,max:pl.x+pl.w-35,dir:i%2?1:-1,type:i%3===0?2:0,speed:.75+rand()*.65,alive:true,phase:i*2.7,platform:true});
       }
-    }
+    });
     carts=[];
     for(let i=0;i<3+n;i++){
       let x=450+i*450;
