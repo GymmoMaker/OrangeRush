@@ -80,8 +80,9 @@ Controls:
 
 ## Known issues
 
-- Game speed is tied to the screen's refresh rate (one update per `requestAnimationFrame`), so it likely runs faster on 120 Hz+ screens. Not fixed yet. The player's own screen is 60 Hz, so a fix must keep the 60 Hz feel unchanged.
-- Not verified: all three departments can be completed.
+- None recorded. The player has completed all three departments (2026-12-02).
+
+Game logic runs at a fixed 60 steps per second (see `loop` in `game.js`). Put timers and movement in `update`, not `draw`.
 
 ## Testing checklist
 
