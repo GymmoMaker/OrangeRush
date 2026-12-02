@@ -6,7 +6,7 @@ A small, browser-based supermarket platform game. Play as an employee racing thr
 
 A hosted web version has not been configured yet. To play, download `index.html` from this repository and open it in your browser.
 
-The game is a standalone HTML file. You can also run it locally:
+The game is made up of three files. You can run it locally:
 
 1. Download or clone this repository.
 2. Open `index.html` in a modern web browser.
@@ -43,12 +43,12 @@ OrangeRush/
 └── README.md    # Project documentation
 ```
 
-Open `index.html` in a modern browser to play. Keep all three game files in the same folder. No installation, build step, local server, or external runtime dependency is required.
+Open `index.html` in a modern browser to play. Keep `index.html`, `style.css`, and `game.js` in the same folder. No installation, build step, local server, or external runtime dependency is required.
 
 ## Development notes
 
 - Keep the game playable by opening `index.html` directly.
-- The complete game currently lives in `index.html`; there is no separate source/build output.
+- The page structure, styling, and game logic are kept in separate files. There is no separate build output.
 - When changing gameplay, make focused edits to the existing implementation. Preserve existing departments, mechanics, controls, and presentation unless a change specifically calls for altering them.
 - Test the main gameplay flow after changes: movement and jumping, collecting the department quota, reaching each exit, health restoration between departments, and the final boss encounter.
 
