@@ -6,7 +6,7 @@
     {name:'THE BAKERY',emoji:'🥖',target:10,world:2050,bg:'#f3d9a8',floor:'#ad7b46',ice:false},
     {name:'DEEP FREEZE',emoji:'❄️',target:12,world:2250,bg:'#b4e3f4',floor:'#80a9bc',ice:true}
   ];
-  let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,particles,notice,noticeTimer;
+  let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,particles,notice,noticeTimer,stun;
   let audio=null,musicOn=true,musicTimer=0,note=0;
   const musicNotes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
   function audioStart(){
@@ -81,7 +81,7 @@
     }
     exit={x:d.world-75};
     boss=n===2?{x:d.world-330,y:368,w:90,h:82,hp:6,max:6,dir:-1,phase:0,hit:0}:null;
-    cam=0;inv=0;particles=[];frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
+    cam=0;inv=0;stun=0;particles=[];frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
     updateHud();draw();
   }
   function start(){score=0;lives=3;makeLevel(0);}
@@ -92,19 +92,22 @@
     $('#v3-count').textContent=(lv===0?'🍊':lv===1?'🥖':'❄️')+' '+collectibles.filter(o=>o.got).length+'/'+departments[lv].target;
   }
   function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-  function jump(){if(state==='playing'&&p.ground){p.vy=-12.5;p.ground=false;sound('jump');audioStart();}}
+  function jump(){if(state==='playing'&&p.ground&&stun===0){p.vy=-12.5;p.ground=false;sound('jump');audioStart();}}
   function burst(x,y,col){for(let i=0;i<9;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*5,t:25,col});}
-  function hurt(){
+  function hurt(source){
     if(inv>0||state!=='playing')return;
-    lives--;inv=95;p.x=Math.max(15,p.x-70);p.y=340;p.vy=-3;sound('hit');burst(p.x,p.y,'#ee624e');updateHud();
+    lives--;inv=95;
+    // Short hop away from whatever hit us; the player moves there smoothly.
+    const away=source&&p.x+p.w/2>source.x+source.w/2?1:-1;
+    stun=14;p.vx=away*4.5;p.vy=-6;p.ground=false;sound('hit');burst(p.x,p.y,'#ee624e');updateHud();
     if(lives<=0){state='lost';say('The manager has caught you!');}
     else say('Ouch! Watch out!');
   }
   function update(){
     if(state!=='playing')return;frame++;
-    const d=departments[lv],oldY=p.y,dir=(keys.right?1:0)-(keys.left?1:0);
+    const d=departments[lv],oldY=p.y,dir=stun>0?0:(keys.right?1:0)-(keys.left?1:0);
     const acceleration=d.ice?.22:.75,friction=d.ice?.985:.78,maxSpeed=d.ice?5.8:4.5;
-    if(dir)p.vx+=dir*acceleration;else p.vx*=friction;
+    if(stun>0)stun--;else if(dir)p.vx+=dir*acceleration;else p.vx*=friction;
     p.vx=Math.max(-maxSpeed,Math.min(maxSpeed,p.vx));
     if(Math.abs(p.vx)<.08)p.vx=0;
     if(dir)p.face=dir;
@@ -130,13 +133,13 @@
       e.y=e.baseY+(e.type===2?Math.sin(e.phase)*3:0);
       if(hit(p,e)){
         if(p.vy>1&&oldY+p.h<e.y+19){e.alive=false;p.vy=-8;score+=250;sound('stomp');burst(e.x,e.y,'#ffcb48');say('Employee defeated! +250');}
-        else hurt();
+        else hurt(e);
       }
     }
     for(const q of carts){
       q.x+=q.dir*q.speed;
       if(q.x<q.min||q.x>q.max)q.dir*=-1;
-      if(hit(p,q))hurt();
+      if(hit(p,q))hurt(q);
     }
     if(boss){
       const b=boss;b.phase++;
@@ -144,11 +147,15 @@
       if(b.x<departments[lv].world-490||b.x>departments[lv].world-130)b.dir*=-1;
       if(b.hit>0)b.hit--;
       if(hit(p,b)){
-        if(p.vy>1&&oldY+p.h<b.y+25&&b.hit===0){
-          b.hp--;b.hit=55;p.vy=-11;score+=500;sound('boss');burst(b.x+40,b.y,'#ffcb48');
-          say('MANAGER HIT! '+b.hp+' health remaining!');
-          if(b.hp<=0){boss=null;score+=1500;say('MANAGER DEFEATED! +1500');}
-        }else hurt();
+        if(p.vy>1&&oldY+p.h<b.y+25){
+          // Landing on top always bounces; it only damages once the cooldown is over.
+          p.y=b.y-p.h;p.vy=-11;
+          if(b.hit===0){
+            b.hp--;b.hit=55;score+=500;sound('boss');burst(b.x+40,b.y,'#ffcb48');
+            say('MANAGER HIT! '+b.hp+' health remaining!');
+            if(b.hp<=0){boss=null;score+=1500;say('MANAGER DEFEATED! +1500');}
+          }
+        }else hurt(b);
       }
     }
     let count=collectibles.filter(o=>o.got).length;

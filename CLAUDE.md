@@ -57,6 +57,9 @@ Feedback and decisions recorded so far:
 - Platform placement was repetitive, so the latest committed change introduced seeded varied platform routes and occasional side platforms.
 - The latest committed change also reduced the number of floor employees and added employees patrolling elevated platforms, labelled GUARD.
 
+- Getting hit should knock the player back smoothly, never snap them to another spot.
+- Landing on the boss from above must never hurt the player.
+
 These are accumulated preferences, not a requirement to change all of them in every iteration. When changing a mechanic, preserve what already works unless feedback specifically targets it.
 
 ## Current game structure and mechanics
@@ -77,7 +80,7 @@ Controls:
 
 ## Known issues
 
-- Game speed is tied to the screen's refresh rate (one update per `requestAnimationFrame`), so it likely runs faster on 120 Hz+ screens. Not fixed yet.
+- Game speed is tied to the screen's refresh rate (one update per `requestAnimationFrame`), so it likely runs faster on 120 Hz+ screens. Not fixed yet. The player's own screen is 60 Hz, so a fix must keep the 60 Hz feel unchanged.
 - Not verified: all three departments can be completed.
 
 ## Testing checklist
