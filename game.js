@@ -6,7 +6,8 @@
     {name:'THE BAKERY',emoji:'🥖',target:10,world:2050,bg:'#f3d9a8',floor:'#ad7b46',ice:false},
     {name:'DEEP FREEZE',emoji:'❄️',target:12,world:2250,bg:'#b4e3f4',floor:'#80a9bc',ice:true}
   ];
-  let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,particles,notice,noticeTimer,stun;
+  let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,particles,notice,noticeTimer,stun,ouch,atDoor;
+  const VERSION='0.4';
   let audio=null,musicOn=true,musicTimer=0,note=0;
   const musicNotes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
   function audioStart(){
@@ -29,9 +30,16 @@
     if(s==='collect'){tone(660,.09);setTimeout(()=>tone(880,.12),65);}
     if(s==='jump')tone(290,.1,'square',.025);
     if(s==='hit'){tone(125,.2,'sawtooth',.05);}
+    if(s==='wrong'){tone(180,.14,'sawtooth',.05);setTimeout(()=>tone(130,.24,'sawtooth',.05),150);}
     if(s==='stomp'){tone(180,.1,'triangle',.04);}
     if(s==='boss'){tone(100,.3,'sawtooth',.04);}
     if(s==='win'){tone(523,.2);setTimeout(()=>tone(659,.2),130);setTimeout(()=>tone(784,.35),260);}
+  }
+  // A high, quick "Ouch!" using the browser's built-in speech voice.
+  function yell(){
+    if(!window.speechSynthesis)return;
+    const u=new SpeechSynthesisUtterance('Ouch!');u.lang='en-US';u.pitch=1.9;u.rate=1.3;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
   }
   function say(s){notice=s;noticeTimer=150;$('#v3-info').textContent=s;}
   function makeLevel(n){
@@ -81,7 +89,7 @@
     }
     exit={x:d.world-75};
     boss=n===2?{x:d.world-330,y:368,w:90,h:82,hp:6,max:6,dir:-1,phase:0,hit:0}:null;
-    cam=0;inv=0;stun=0;particles=[];frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
+    cam=0;inv=0;stun=0;ouch=0;atDoor=false;particles=[];frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
     updateHud();draw();
   }
   // Level select is a testing aid. Set to false to remove it from a final version.
@@ -98,6 +106,29 @@
     for(const m of root.querySelectorAll('.menu'))m.hidden=m.id!==id;
     if(open){state='title';keys={};$('#'+id+' button').focus({preventScroll:true});}
   }
+  function drawPlayer(x,y,face){
+      R(x+7,y,17,15,'#edc092');R(x+3,y+15,25,22,'#3079bf');
+      R(x+4,y+35,9,6,'#354362');R(x+20,y+35,9,6,'#354362');
+      R(x+(face>0?19:8),y+5,4,4,'#222');R(x+7,y-7,18,7,'#e7a323');
+  }
+  // labels: show the boss name and health bar (used in the game, not on the title screen)
+  function drawBoss(b,labels){
+      R(b.x+14,b.y+12,62,66,b.hit>0?'#fff':'#303e55');
+      R(b.x+22,b.y-8,48,27,'#e7b28b');
+      R(b.x+17,b.y-14,58,14,'#242d40');R(b.x+26,b.y-23,42,12,'#d4a12d');
+      // angry eyebrows
+      R(b.x+27,b.y+1,13,4,'#35231e');R(b.x+52,b.y+1,13,4,'#35231e');
+      R(b.x+30,b.y+7,7,7,'#fff');R(b.x+55,b.y+7,7,7,'#fff');
+      R(b.x+33,b.y+9,4,4,'#222');R(b.x+57,b.y+9,4,4,'#222');
+      R(b.x+39,b.y+19,17,3,'#713c35');
+      R(b.x+37,b.y+31,18,23,'#f1f1ec');T('MANAGER',b.x+45,b.y+45,7,'#222');
+      R(b.x+2,b.y+31,14,32,'#303e55');R(b.x+74,b.y+31,14,32,'#303e55');
+      R(b.x+23,b.y+76,17,7,'#242d40');R(b.x+55,b.y+76,17,7,'#242d40');
+      if(!labels)return;
+      T('THE BOSS',b.x+45,b.y-30,12,'#a12f2f');
+      R(b.x-2,b.y-43,94,8,'#343434');R(b.x-2,b.y-43,94*b.hp/b.max,8,'#ed4141');
+      T('BOSS HEALTH',b.x+45,b.y-48,9,'#9d2b2b');
+  }
   function drawTitle(){
     // Sky-blue wall, striped awning and shelves full of groceries.
     R(0,0,W,H,'#bfe6ef');
@@ -112,9 +143,12 @@
     for(let x=0;x<W;x+=60)for(let y=420;y<H;y+=40)R(x,y,60,40,(x/60+(y-420)/40)%2?'#d9d4c7':'#f1ede2');
     T('ORANGE RUSH',W/2+4,124,58,'#7a3a0a');T('ORANGE RUSH',W/2,120,58,'#f28a13');
     T('A supermarket dash',W/2,155,18,'#283a43');
-    // A big orange with a leaf
-    ctx.fillStyle='#f28a13';ctx.beginPath();ctx.arc(W/2,205,30,0,7);ctx.fill();
-    ctx.fillStyle='#4f8f3a';ctx.beginPath();ctx.ellipse(W/2+13,172,15,7,-.5,0,7);ctx.fill();
+    // The manager chases the shopper across the shop, over and over.
+    const t=performance.now()/1000,x=(t*150)%(W+260)-60,hop=Math.abs(Math.sin(t*9))*7;
+    drawPlayer(x,250-hop,1);
+    ctx.fillStyle='#f28a13';ctx.beginPath();ctx.arc(x+34,268-hop,10,0,7);ctx.fill();
+    drawBoss({x:x-150,y:206-Math.abs(Math.sin(t*7))*5,hit:0},false);
+    T('COME BACK!',x-105,170,14,'#a12f2f');
   }
   function updateHud(){
     $('#v3-dept').textContent=departments[lv].emoji+' '+departments[lv].name;
@@ -130,7 +164,7 @@
     lives--;inv=95;
     // Short hop away from whatever hit us; the player moves there smoothly.
     const away=source&&p.x+p.w/2>source.x+source.w/2?1:-1;
-    stun=14;p.vx=away*4.5;p.vy=-6;p.ground=false;sound('hit');burst(p.x,p.y,'#ee624e');updateHud();
+    stun=14;p.vx=away*4.5;p.vy=-6;p.ground=false;sound('hit');yell();ouch=50;updateHud();
     if(lives<=0){state='lost';say('The manager has caught you!');}
     else say('Ouch! Watch out!');
   }
@@ -152,6 +186,7 @@
     }
     if(p.y>H+30)hurt();
     if(inv>0)inv--;
+    if(ouch>0)ouch--;
     for(const o of collectibles)if(!o.got&&Math.abs(p.x+14-o.x)<24&&Math.abs(p.y+19-o.y)<24){
       o.got=true;score+=100;sound('collect');burst(o.x,o.y,'#ffb22e');say('Collected '+o.kind+'! +100');updateHud();
     }
@@ -190,6 +225,12 @@
       }
     }
     let count=collectibles.filter(o=>o.got).length;
+    // "At the door" ends only after stepping clearly away, so the buzzer cannot stutter.
+    const missing=departments[lv].target-count;
+    if(p.x>exit.x-20){
+      if(!atDoor&&missing>0)sound('wrong');
+      atDoor=true;
+    }else if(p.x<exit.x-40)atDoor=false;
     if(p.x>exit.x-20&&count>=departments[lv].target&&!boss){
       if(lv<2){score+=500;lives=3;sound('win');makeLevel(lv+1);say('Department cleared! +500. Health fully restored! On to the next!');}
       else{state='won';score+=2000;sound('win');say('You escaped with the shopping! LEGENDARY!');}
@@ -252,33 +293,17 @@
       if(e.type===1)T('!',e.x+16,e.y-5,14,'#bd3333');
       if(e.type===2)T('★',e.x+16,e.y-5,13,'#fff');
     }
-    // Big grumpy manager
-    if(boss){
-      const b=boss;
-      R(b.x+14,b.y+12,62,66,b.hit>0?'#fff':'#303e55');
-      R(b.x+22,b.y-8,48,27,'#e7b28b');
-      R(b.x+17,b.y-14,58,14,'#242d40');R(b.x+26,b.y-23,42,12,'#d4a12d');
-      // angry eyebrows
-      R(b.x+27,b.y+1,13,4,'#35231e');R(b.x+52,b.y+1,13,4,'#35231e');
-      R(b.x+30,b.y+7,7,7,'#fff');R(b.x+55,b.y+7,7,7,'#fff');
-      R(b.x+33,b.y+9,4,4,'#222');R(b.x+57,b.y+9,4,4,'#222');
-      R(b.x+39,b.y+19,17,3,'#713c35');
-      R(b.x+37,b.y+31,18,23,'#f1f1ec');T('MANAGER',b.x+45,b.y+45,7,'#222');
-      R(b.x+2,b.y+31,14,32,'#303e55');R(b.x+74,b.y+31,14,32,'#303e55');
-      R(b.x+23,b.y+76,17,7,'#242d40');R(b.x+55,b.y+76,17,7,'#242d40');
-      T('THE BOSS',b.x+45,b.y-30,12,'#a12f2f');
-      R(b.x-2,b.y-43,94,8,'#343434');R(b.x-2,b.y-43,94*b.hp/b.max,8,'#ed4141');
-      T('BOSS HEALTH',b.x+45,b.y-48,9,'#9d2b2b');
-    }
+    if(boss)drawBoss(boss,true);
     // Exit
     R(exit.x,360,52,90,'#3c7447');R(exit.x+7,370,38,80,'#c9dfbd');T('EXIT',exit.x+26,350,12);
-    // Player
-    if(inv===0||Math.floor(frame/5)%2===0){
-      R(p.x+7,p.y,17,15,'#edc092');R(p.x+3,p.y+15,25,22,'#3079bf');
-      R(p.x+4,p.y+35,9,6,'#354362');R(p.x+20,p.y+35,9,6,'#354362');
-      R(p.x+(p.face>0?19:8),p.y+5,4,4,'#222');R(p.x+7,p.y-7,18,7,'#e7a323');
-    }
+    if(inv===0||Math.floor(frame/5)%2===0)drawPlayer(p.x,p.y,p.face);
     for(const q of particles){R(q.x,q.y,5,5,q.col);}
+    const missing=d.target-collectibles.filter(o=>o.got).length;
+    if(atDoor&&missing>0){
+      R(exit.x-190,300,240,34,'#fff4df');
+      T('Missing '+missing+(missing===1?' grocery!':' groceries!'),exit.x-70,322,15,'#a12f2f');
+    }
+    if(ouch>0){R(p.x-18,p.y-42,66,26,'#fff');R(p.x+11,p.y-16,8,6,'#fff');T('OUCH!',p.x+15,p.y-24,16,'#a12f2f');}
     ctx.restore();
     if(state==='paused'||state==='won'||state==='lost'){
       R(0,0,W,H,'rgba(15,27,42,.78)');
@@ -298,6 +323,7 @@
   for(const b of root.querySelectorAll('[data-open]'))b.addEventListener('click',()=>{audioStart();showScreen(b.dataset.open);});
   for(const b of root.querySelectorAll('[data-level]'))b.addEventListener('click',()=>{audioStart();start(Number(b.dataset.level));});
   $('#menu-levelselect').hidden=!LEVEL_SELECT;
+  $('#v3-version').textContent='v'+VERSION;
   $('#v3-music').addEventListener('click',()=>{
     audioStart();musicOn=!musicOn;
     $('#v3-music').textContent='♫ Music: '+(musicOn?'ON':'OFF');
