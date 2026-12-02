@@ -37,10 +37,13 @@ Defeat regular employees by landing on them from above. Avoid collisions with em
 
 ```text
 OrangeRush/
-└── index.html   # Complete game: markup, styling, graphics, audio, and gameplay
+├── index.html   # Page structure
+├── style.css    # Game layout and styling
+├── game.js      # Gameplay, rendering, controls and audio
+└── README.md    # Project documentation
 ```
 
-The game currently has no external runtime dependencies, asset files, package manager, or build tooling. Its graphics are drawn on an HTML canvas, and its music and sound effects are generated with the Web Audio API.
+Open `index.html` in a modern browser to play. Keep all three game files in the same folder. No installation, build step, local server, or external runtime dependency is required.
 
 ## Development notes
 
