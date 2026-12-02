@@ -51,7 +51,7 @@ Feedback and decisions recorded so far:
 - Employee and shopping-cart movement should have variation rather than all moving in the same predictable way.
 - The manager/boss should be a noticeably larger employee, move somewhat unpredictably, and retain a manager nametag.
 - Regular employees should not produce a splash effect when defeated.
-- Regular employees' defeated animation should be comical rather than morbid.
+- Regular employees' defeated animation should be comical rather than morbid. Approved in v0.5: stomped employees flatten like a pancake with x-eyes and circling dizzy stars, then blink out.
 - Some employees moving unusually fast or slowly was considered welcome variety.
 - Jumping was considered good in the earlier playable version; avoid changing jump feel without a reason.
 - Platform placement was repetitive, so the latest committed change introduced seeded varied platform routes and occasional side platforms.
