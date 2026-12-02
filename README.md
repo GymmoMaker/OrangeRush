@@ -40,7 +40,9 @@ OrangeRush/
 ├── index.html   # Page structure
 ├── style.css    # Game layout and styling
 ├── game.js      # Gameplay, rendering, controls and audio
-└── README.md    # Project documentation
+├── README.md    # Project documentation
+├── CLAUDE.md    # Notes for the AI assistant
+└── tests/       # Automatic start-up check
 ```
 
 Open `index.html` in a modern browser to play. Keep `index.html`, `style.css`, and `game.js` in the same folder. No installation, build step, local server, or external runtime dependency is required.
