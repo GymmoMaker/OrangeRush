@@ -35,24 +35,44 @@
   }
   function say(s){notice=s;noticeTimer=150;$('#v3-info').textContent=s;}
   function makeLevel(n){
-    lv=n;let d=departments[n];let layouts=[
-      [[145,365,160],[390,300,175],[660,350,175],[930,275,175],[1210,350,190],[1510,285,175],[1750,350,100]],
-      [[150,365,190],[405,300,155],[640,355,210],[930,285,155],[1180,350,210],[1480,275,180],[1790,340,150]],
-      [[130,360,170],[365,285,155],[610,350,180],[875,270,160],[1130,350,175],[1390,275,165],[1660,350,170],[1930,280,100]]
-    ];
-    p={x:45,y:365,w:29,h:39,vx:0,vy:0,ground:false,face:1};
+    lv=n;let d=departments[n];p={x:45,y:365,w:29,h:39,vx:0,vy:0,ground:false,face:1};
     platforms=[{x:0,y:450,w:d.world,h:60}];
-    layouts[n].forEach((a,i)=>platforms.push({x:a[0],y:a[1],w:a[2],h:16,ice:n===2||n===1&&i===3,conveyor:n===1&&i===4}));
+    // Seeded, varied platform routes with controlled jump distances.
+    let seed=9137+n*7919;
+    const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    let px=125,py=350,index=0;
+    while(px<d.world-170){
+      const width=118+Math.floor(rand()*76),gap=62+Math.floor(rand()*76);
+      py=Math.max(265,Math.min(375,py+Math.floor(rand()*121)-60));
+      platforms.push({x:px,y:py,w:width,h:16,ice:n===2||n===1&&index%4===2,conveyor:n===1&&index%5===3});
+      px+=width+gap;index++;
+    }
+    for(let i=1;i<platforms.length-1;i++){
+      if(rand()<.42){
+        const base=platforms[i],side=rand()<.5?-1:1;
+        const sx=base.x+(side<0?-105:base.w+42);
+        if(sx>30&&sx<d.world-130&&!platforms.some(q=>q!==base&&Math.abs(q.x-sx)<90))
+          platforms.push({x:sx,y:Math.max(270,Math.min(385,base.y+(rand()-.5)*95)),w:82+Math.floor(rand()*48),h:14,ice:n===2,conveyor:false,small:true});
+      }
+    }
+    platforms.sort((a,b)=>a.x-b.x);
     let xs=n===0?[100,210,355,480,620,760,890,1030,1170,1320,1450,1610,1760]:
       n===1?[100,230,370,510,660,800,930,1070,1210,1350,1500,1650,1800,1940]:
       [100,220,360,500,640,780,920,1060,1200,1350,1500,1650,1800,1990];
     collectibles=xs.map((x,i)=>({x,y:[405,260,315,390][i%4],got:false,bob:i,kind:n===0?['🍊','🍎','🍌','🍐'][i%4]:n===1?['🥖','🥐','🍞','🥨'][i%4]:['🍊','🧊','🍊'][i%3]}));
     staff=[];
-    const enemyCount=5+n*2;
+    // Fewer floor enemies; some employees now patrol elevated platforms.
+    const enemyCount=3+n;
     for(let i=0;i<enemyCount;i++){
-      let x=260+i*(d.world-450)/enemyCount;
-      let type=i%3;
-      staff.push({x,y:408,w:32,h:42,min:x-70,max:x+100,dir:i%2?1:-1,type,speed:1.35+(i%3)*.35,alive:true,phase:i*2});
+      let x=300+i*(d.world-500)/Math.max(1,enemyCount-1),type=i%3;
+      staff.push({x,y:408,baseY:408,w:32,h:42,min:x-75,max:x+85,dir:i%2?1:-1,type,speed:1.25+(i%3)*.3,alive:true,phase:i*2,platform:false});
+    }
+    const elevated=platforms.filter(q=>q.y<425&&q.w>95);
+    elevated.forEach((pl,i)=>{
+      if(i%2===0||rand()<.35){
+        const x=pl.x+Math.min(pl.w-38,Math.max(8,pl.w*.5-16));
+        staff.push({x,y:pl.y-42,baseY:pl.y-42,w:32,h:42,min:pl.x+3,max:pl.x+pl.w-35,dir:i%2?1:-1,type:i%3===0?2:0,speed:.75+rand()*.65,alive:true,phase:i*2.7,platform:true});
+      }
     }
     carts=[];
     for(let i=0;i<3+n;i++){
@@ -104,9 +124,10 @@
     for(const e of staff)if(e.alive){
       e.phase+=.025;
       if(e.type===0){e.x+=e.dir*e.speed;if(e.x<e.min||e.x>e.max)e.dir*=-1;}
-      if(e.type===1){e.x+=Math.sign(p.x-e.x)*e.speed*.65;if(Math.abs(p.x-e.x)>170)e.x+=e.dir*.5;}
-      if(e.type===2){e.x+=e.dir*e.speed*1.7;if(e.x<e.min||e.x>e.max)e.dir*=-1;e.y=408+Math.sin(e.phase)*3;}
-      e.x=Math.max(e.min-35,Math.min(e.max+35,e.x));
+      if(e.type===1&&!e.platform){e.x+=Math.sign(p.x-e.x)*e.speed*.65;if(Math.abs(p.x-e.x)>170)e.x+=e.dir*.5;}
+      if(e.type===2){e.x+=e.dir*e.speed*(e.platform?1.35:1.7);if(e.x<e.min||e.x>e.max)e.dir*=-1;}
+      e.x=Math.max(e.min,Math.min(e.max,e.x));
+      e.y=e.baseY+(e.type===2?Math.sin(e.phase)*3:0);
       if(hit(p,e)){
         if(p.vy>1&&oldY+p.h<e.y+19){e.alive=false;p.vy=-8;score+=250;sound('stomp');burst(e.x,e.y,'#ffcb48');say('Employee defeated! +250');}
         else hurt();
@@ -188,7 +209,7 @@
       R(e.x+7,e.y,19,16,'#e6b486');R(e.x+3,e.y+15,26,23,clothes);
       R(e.x+5,e.y+37,9,6,'#354362');R(e.x+19,e.y+37,9,6,'#354362');
       R(e.x+11,e.y+6,3,3,'#242424');R(e.x+20,e.y+6,3,3,'#242424');
-      R(e.x+9,e.y+21,15,7,'#fff');T('STAFF',e.x+16,e.y+27,6,'#333');
+      R(e.x+9,e.y+21,15,7,'#fff');T(e.platform?'GUARD':'STAFF',e.x+16,e.y+27,6,'#333');
       if(e.type===1)T('!',e.x+16,e.y-5,14,'#bd3333');
       if(e.type===2)T('★',e.x+16,e.y-5,13,'#fff');
     }
