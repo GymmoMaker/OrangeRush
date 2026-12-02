@@ -4,13 +4,13 @@ A small, browser-based supermarket platform game. Play as an employee racing thr
 
 ## Play
 
-A hosted web version has not been configured yet. To play, download `index.html` from this repository and open it in your browser.
+A hosted web version has not been configured yet. To play, download or clone the repository so you have all three game files, then open `index.html` in your browser.
 
 The game is made up of three files. You can run it locally:
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern web browser.
-3. Start playing — no installation, build step, or server is required.
+1. Download the repository (for example, using **Code → Download ZIP**) or clone it.
+2. Keep `index.html`, `style.css`, and `game.js` together in the same folder.
+3. Open `index.html` in a modern web browser — no installation, build step, or server is required.
 
 The browser may require a keyboard or mouse interaction before it allows the game's music to play.
 
