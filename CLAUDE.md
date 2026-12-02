@@ -59,6 +59,7 @@ Feedback and decisions recorded so far:
 
 - Getting hit should knock the player back smoothly, never snap them to another spot.
 - Landing on the boss from above must never hurt the player.
+- No blood or blood-like effects when the player is hit; use a comical "Ouch!" (voice and speech bubble).
 
 These are accumulated preferences, not a requirement to change all of them in every iteration. When changing a mechanic, preserve what already works unless feedback specifically targets it.
 
@@ -82,6 +83,7 @@ Controls:
 
 - Title screen art is drawn in code (`drawTitle`); there are no image files. Instructions text is in `index.html` and must be updated when rules change.
 - Level select is for testing only: set `LEVEL_SELECT=false` in `game.js` for a final version.
+- Version number: `VERSION` in `game.js`. Raise it with each new set of changes.
 - Restart repeats the run from the level where it was started.
 
 ## Known issues
