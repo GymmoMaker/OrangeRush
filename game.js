@@ -254,7 +254,7 @@
       T(state==='won'?'ALL DEPARTMENTS CLEARED!':state==='lost'?'Better luck next shopping trip!':'Press P to resume',W/2,250,16,'#ffdf9a');
       T('FINAL SCORE: '+score,W/2,295,20,'#fff');
     }
-    if(state==='playing'&&noticeTimer>0){R(230,12,440,30,'rgba(20,35,45,.8)');T(notice,W/2,32,12,'#fff');noticeTimer--;}
+    if(state==='playing'&&noticeTimer>0){R(230,12,440,30,'rgba(20,35,45,.8)');T(notice,W/2,32,12,'#fff');}
   }
   function togglePause(){if(state==='playing'){state='paused';$('#v3-pause').textContent='▶ Resume';}else if(state==='paused'){state='playing';$('#v3-pause').textContent='Ⅱ Pause';audioStart();}}
   function bind(id,k){const b=$('#'+id);b.addEventListener('pointerdown',e=>{e.preventDefault();audioStart();keys[k]=true;if(k==='jump')jump();});for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>keys[k]=false);}
@@ -280,6 +280,19 @@
     if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
     if(['ArrowUp',' ','w'].includes(e.key))keys.jump=false;
   });
-  function loop(){if(!root.isConnected){if(musicTimer)clearInterval(musicTimer);return;}if(state==='playing')update();draw();requestAnimationFrame(loop);}
+  // The game always advances 60 steps per second, whatever the screen's refresh rate.
+  const STEP=1000/60;
+  let last=null,pending=0;
+  function loop(now){
+    if(!root.isConnected){if(musicTimer)clearInterval(musicTimer);return;}
+    // Cap long gaps (such as a hidden tab) so the game does not race to catch up.
+    pending+=last===null?STEP:Math.min(100,now-last);last=now;
+    // The 1 ms margin absorbs small timing wobbles, e.g. on 59.94 Hz screens.
+    while(pending>=STEP-1){
+      if(state==='playing'){update();if(noticeTimer>0)noticeTimer--;}
+      pending-=STEP;
+    }
+    draw();requestAnimationFrame(loop);
+  }
   start();requestAnimationFrame(loop);
 })();
