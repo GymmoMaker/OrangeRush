@@ -35,19 +35,26 @@ Keep these files together. There is no build step, package manager, framework, o
 
 The `preview` branch was created on 2026-12-02 from `main`, whose starting commit was `73384d434f1b951c26a8fc9b40edcb02336396a6` ("Vary platform layouts and add elevated guards"). At creation, preview and main contained the same game version.
 
-## Preview and deployment status
+## Preview deployment
 
-The repository is currently a static site, so GitHub Pages is a suitable way to provide a stable browser-playable preview URL.
+GitHub Pages is being used to provide a stable browser-playable preview URL.
 
-**Important status at last update:** the `preview` branch exists, but GitHub Pages deployment has not yet been configured or verified. Do not tell the player that a live preview URL is ready until a deployment workflow has succeeded and the resulting Pages URL has been confirmed.
+A GitHub Actions workflow has been added at `.github/workflows/deploy-preview.yml` on the `preview` branch. It:
+- Runs on every push to `preview`, and can also be started manually.
+- Checks out the preview branch.
+- Requests GitHub Pages enablement using `actions/configure-pages`.
+- Publishes the repository's static files using the official Pages artifact/deploy actions.
 
-Intended workflow:
-1. Publish the contents of `preview` to GitHub Pages automatically after each push to `preview`.
-2. The player tests the game at the stable preview URL by refreshing the page.
-3. Fix issues on `preview` and redeploy.
-4. Merge approved changes into `main`; keep the preview deployment separate from the stable branch.
+**Deployment is not yet verified.** The workflow has just been added; its first run must succeed before treating the preview URL as available. Check the repository's Actions tab for the "Deploy preview to GitHub Pages" run. Once it succeeds, use the page_url from the deployment job as the canonical preview URL and share it with the player. Do not guess the URL.
 
-Until Pages is working, the existing fallback is to download/clone the repository and open `index.html` with `style.css` and `game.js` in the same folder.
+Expected workflow:
+1. Make experimental changes on `preview`.
+2. Push/commit them; the workflow automatically redeploys the preview.
+3. The player opens or refreshes the same preview URL and tests the game.
+4. Fix issues on `preview` and redeploy.
+5. Merge approved changes into `main`; keep the preview deployment separate from the stable branch.
+
+Until Pages is working, the fallback is to download/clone the repository and open `index.html` with `style.css` and `game.js` in the same folder.
 
 ## Game design and feedback to preserve
 
