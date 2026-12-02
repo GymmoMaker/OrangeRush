@@ -1,12 +1,14 @@
 # Orange Rush — Project Context
 
+Notes for Claude (or any AI assistant). The player explains ideas, the assistant does the coding. Explain IT things in basic terms.
+
 Last updated: 2026-12-02
 
 ## Project purpose
 
 Orange Rush is a small, browser-based 2D supermarket platform game. The player moves through three departments, collects items, avoids employees and shopping carts, and faces the manager in the freezer.
 
-The project is developed collaboratively with ChatGPT. This file is the durable handover document between conversations; do not rely on an old conversation being available.
+The project was started with ChatGPT and is now developed with Claude. This file is the durable handover document between conversations; do not rely on an old conversation being available.
 
 ## Repository and source of truth
 
@@ -37,24 +39,7 @@ The `preview` branch was created on 2026-12-02 from `main`, whose starting commi
 
 ## Preview deployment
 
-GitHub Pages is being used to provide a stable browser-playable preview URL.
-
-A GitHub Actions workflow has been added at `.github/workflows/deploy-preview.yml` on the `preview` branch. It:
-- Runs on every push to `preview`, and can also be started manually.
-- Checks out the preview branch.
-- Requests GitHub Pages enablement using `actions/configure-pages`.
-- Publishes the repository's static files using the official Pages artifact/deploy actions.
-
-**Deployment is not yet verified.** The workflow has just been added; its first run must succeed before treating the preview URL as available. Check the repository's Actions tab for the "Deploy preview to GitHub Pages" run. Once it succeeds, use the page_url from the deployment job as the canonical preview URL and share it with the player. Do not guess the URL.
-
-Expected workflow:
-1. Make experimental changes on `preview`.
-2. Push/commit them; the workflow automatically redeploys the preview.
-3. The player opens or refreshes the same preview URL and tests the game.
-4. Fix issues on `preview` and redeploy.
-5. Merge approved changes into `main`; keep the preview deployment separate from the stable branch.
-
-Until Pages is working, the fallback is to download/clone the repository and open `index.html` with `style.css` and `game.js` in the same folder.
+`.github/workflows/deploy-preview.yml` publishes the `preview` branch to GitHub Pages on every push to `preview`. The player tests changes on that page. After pushing, tell the player to wait for the deployment and refresh.
 
 ## Game design and feedback to preserve
 
@@ -90,7 +75,14 @@ Controls:
 - On-screen controls are also available
 - Music can be toggled in the UI
 
+## Known issues
+
+- Game speed is tied to the screen's refresh rate (one update per `requestAnimationFrame`), so it likely runs faster on 120 Hz+ screens. Not fixed yet.
+- Not verified: all three departments can be completed.
+
 ## Testing checklist
+
+First run the automatic check: `node --check game.js && node tests/smoke.js`. It only shows that the game starts and pause/restart respond; run it before every push.
 
 After meaningful gameplay changes, check as much of this as the change could affect:
 - Page loads without errors; canvas is visible and correctly sized (no unexpected side bars or letterboxing).
@@ -107,12 +99,12 @@ After meaningful gameplay changes, check as much of this as the change could aff
 
 Do not claim a change has been play-tested unless it has actually been run and checked. A successful commit is not proof that the game works.
 
-## Collaboration rules for future ChatGPT sessions
+## Collaboration rules
 
 1. Read this file and inspect the current branch, recent commits, and relevant source files before editing.
 2. Confirm which branch is being changed. Experimental work belongs on `preview`.
 3. Make the smallest sensible source change; avoid rewriting whole files when a focused edit is enough.
 4. Explain what changed and what the player should test.
-5. Deploy/update the preview and wait for player feedback before merging to `main`.
+5. Push to `preview` and wait for player feedback before merging to `main`.
 6. Update this document when a durable design decision, workflow change, or important piece of feedback is added. Do not turn it into a transcript; keep it concise and actionable.
 7. When a conversation is getting long, summarize only the current task and unresolved items here so work can continue in a fresh conversation without losing the project state.
