@@ -15,12 +15,12 @@ body {
   gap: 10px;
 }
 #or-v3 canvas{width:100%;height:auto;display:block;border-radius:10px;touch-action:none}
-    #or-v3 button{padding:10px 13px;border:1px solid var(--viz-border);border-radius:10px;background:var(--viz-card);color:var(--viz-text);font-weight:700;touch-action:none}
-    #or-v3 button:active{background:var(--viz-accent-bg)}
+    #or-v3 button{padding:10px 13px;border:1px solid #aeb9bf;border-radius:10px;background:#fff;color:#263238;font-weight:700;touch-action:none}
+    #or-v3 button:active{background:#e5edf2}
     #or-v3 .hud{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:700}
     #or-v3 .controls{display:flex;justify-content:center;gap:12px}
     #or-v3 .controls button{min-width:65px;min-height:48px;font-size:21px}
-    #or-v3 .muted{font-size:11px;color:var(--viz-muted)}
+    #or-v3 .muted{font-size:11px;color:#596970}
 #or-v3 .hud { align-items: center; }
 #or-v3 .toolbar {
   display: flex;
