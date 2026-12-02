@@ -6,8 +6,8 @@
     {name:'THE BAKERY',emoji:'🥖',target:10,world:2050,bg:'#f3d9a8',floor:'#ad7b46',ice:false},
     {name:'DEEP FREEZE',emoji:'❄️',target:12,world:2250,bg:'#b4e3f4',floor:'#80a9bc',ice:true}
   ];
-  let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,particles,notice,noticeTimer,stun,ouch,atDoor;
-  const VERSION='0.5';
+  let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,bossFlat,particles,notice,noticeTimer,stun,ouch,atDoor;
+  const VERSION='0.6';
   let audio=null,musicOn=true,musicTimer=0,note=0;
   const musicNotes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
   function audioStart(){
@@ -89,7 +89,7 @@
     }
     exit={x:d.world-75};
     boss=n===2?{x:d.world-330,y:368,w:90,h:82,hp:6,max:6,dir:-1,phase:0,hit:0}:null;
-    cam=0;inv=0;stun=0;ouch=0;atDoor=false;particles=[];frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
+    cam=0;inv=0;stun=0;ouch=0;atDoor=false;particles=[];bossFlat=null;frame=0;state='playing';keys={};say(d.name+'! Collect '+d.target+' items to reach the exit.');
     updateHud();draw();
   }
   // Level select is a testing aid. Set to false to remove it from a final version.
@@ -145,10 +145,10 @@
     T('A supermarket dash',W/2,155,18,'#283a43');
     // The manager chases the shopper across the shop, over and over.
     const t=performance.now()/1000,x=(t*150)%(W+260)-60,hop=Math.abs(Math.sin(t*9))*7;
-    drawPlayer(x,250-hop,1);
-    ctx.fillStyle='#f28a13';ctx.beginPath();ctx.arc(x+34,268-hop,10,0,7);ctx.fill();
-    drawBoss({x:x-150,y:206-Math.abs(Math.sin(t*7))*5,hit:0},false);
-    T('COME BACK!',x-105,170,14,'#a12f2f');
+    drawPlayer(x,442-hop,1);
+    ctx.fillStyle='#f28a13';ctx.beginPath();ctx.arc(x+34,460-hop,10,0,7);ctx.fill();
+    drawBoss({x:x-150,y:400-Math.abs(Math.sin(t*7))*5,hit:0},false);
+    T('COME BACK!',x-105,364,14,'#a12f2f');
   }
   function updateHud(){
     $('#v3-dept').textContent=departments[lv].emoji+' '+departments[lv].name;
@@ -204,6 +204,7 @@
     }
     // Defeated employees lie flat for a while, then disappear.
     for(const e of staff)if(!e.alive&&e.flat>0)e.flat--;
+    if(bossFlat&&--bossFlat.t<=0)bossFlat=null;
     for(const q of carts){
       q.x+=q.dir*q.speed;
       if(q.x<q.min||q.x>q.max)q.dir*=-1;
@@ -219,9 +220,9 @@
           // Landing on top always bounces; it only damages once the cooldown is over.
           p.y=b.y-p.h;p.vy=-11;
           if(b.hit===0){
-            b.hp--;b.hit=55;score+=500;sound('boss');burst(b.x+40,b.y,'#ffcb48');
-            say('MANAGER HIT! '+b.hp+' health remaining!');
-            if(b.hp<=0){boss=null;score+=1500;say('MANAGER DEFEATED! +1500');}
+            b.hp--;b.hit=55;score+=500;sound('boss');
+            if(b.hp<=0){boss=null;bossFlat={x:b.x,y:b.y,t:240};score+=1500;sound('stomp');say('MANAGER DEFEATED! +1500');}
+            else{burst(b.x+40,b.y,'#ffcb48');say('MANAGER HIT! '+b.hp+' health remaining!');}
           }
         }else hurt(b);
       }
@@ -305,6 +306,16 @@
       for(let k=0;k<3;k++){const a=t+k*2.09;T('★',e.x+16+Math.cos(a)*16,fy-8+Math.sin(a)*4,11,'#ffcb48');}
     }
     if(boss)drawBoss(boss,true);
+    // Defeated manager: a giant pancake with big dizzy stars.
+    if(bossFlat&&!(bossFlat.t<30&&Math.floor(bossFlat.t/4)%2===0)){
+      const b=bossFlat,fy=b.y+66,t=frame*.1;
+      R(b.x-25,fy+5,140,12,'#303e55');R(b.x-5,fy-2,100,9,'#e7b28b');
+      R(b.x+5,fy-8,80,7,'#242d40');R(b.x+18,fy-13,54,6,'#d4a12d');
+      R(b.x-38,fy+9,15,7,'#242d40');R(b.x+113,fy+9,15,7,'#242d40');
+      T('x',b.x+30,fy+6,12,'#242424');T('x',b.x+60,fy+6,12,'#242424');
+      R(b.x+28,fy+9,34,7,'#f1f1ec');T('MANAGER',b.x+45,fy+15,6,'#222');
+      for(let k=0;k<5;k++){const a=t+k*1.257;T('★',b.x+45+Math.cos(a)*48,fy-26+Math.sin(a)*8,18,'#ffcb48');}
+    }
     // Exit
     R(exit.x,360,52,90,'#3c7447');R(exit.x+7,370,38,80,'#c9dfbd');T('EXIT',exit.x+26,350,12);
     if(inv===0||Math.floor(frame/5)%2===0)drawPlayer(p.x,p.y,p.face);
