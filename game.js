@@ -7,7 +7,7 @@
     {name:'DEEP FREEZE',emoji:'❄️',target:12,world:2250,bg:'#b4e3f4',floor:'#80a9bc',ice:true}
   ];
   let lv,score,lives,p,platforms,collectibles,staff,carts,cam,state,keys,frame,inv,exit,boss,particles,notice,noticeTimer,stun,ouch,atDoor;
-  const VERSION='0.4';
+  const VERSION='0.5';
   let audio=null,musicOn=true,musicTimer=0,note=0;
   const musicNotes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
   function audioStart(){
@@ -198,10 +198,12 @@
       e.x=Math.max(e.min,Math.min(e.max,e.x));
       e.y=e.baseY+(e.type===2?Math.sin(e.phase)*3:0);
       if(hit(p,e)){
-        if(p.vy>1&&oldY+p.h<e.y+19){e.alive=false;p.vy=-8;score+=250;sound('stomp');burst(e.x,e.y,'#ffcb48');say('Employee defeated! +250');}
+        if(p.vy>1&&oldY+p.h<e.y+19){e.alive=false;e.flat=100;p.vy=-8;score+=250;sound('stomp');say('Employee defeated! +250');}
         else hurt(e);
       }
     }
+    // Defeated employees lie flat for a while, then disappear.
+    for(const e of staff)if(!e.alive&&e.flat>0)e.flat--;
     for(const q of carts){
       q.x+=q.dir*q.speed;
       if(q.x<q.min||q.x>q.max)q.dir*=-1;
@@ -292,6 +294,15 @@
       R(e.x+9,e.y+21,15,7,'#fff');T(e.platform?'GUARD':'STAFF',e.x+16,e.y+27,6,'#333');
       if(e.type===1)T('!',e.x+16,e.y-5,14,'#bd3333');
       if(e.type===2)T('★',e.x+16,e.y-5,13,'#fff');
+    }
+    // Defeated employees: flattened like a pancake, with dizzy stars.
+    for(const e of staff)if(!e.alive&&e.flat>0){
+      if(e.flat<20&&Math.floor(e.flat/3)%2===0)continue; // blink out at the end
+      const clothes=lv===0?'#e5a21d':lv===1?'#bd6338':'#3b83ad',fy=e.y+34,t=frame*.12;
+      R(e.x-4,fy+3,40,6,clothes);R(e.x+2,fy-1,28,5,'#e6b486');
+      R(e.x-7,fy+5,7,4,'#354362');R(e.x+33,fy+5,7,4,'#354362');
+      T('x',e.x+11,fy+3,8,'#242424');T('x',e.x+21,fy+3,8,'#242424');
+      for(let k=0;k<3;k++){const a=t+k*2.09;T('★',e.x+16+Math.cos(a)*16,fy-8+Math.sin(a)*4,11,'#ffcb48');}
     }
     if(boss)drawBoss(boss,true);
     // Exit
